@@ -21,9 +21,15 @@
         in
         # Force every value so that any invalid field fails now.
         builtins.seq (builtins.toJSON config) config;
+
+      # Load every *.toml file in a folder, keyed by file name without .toml.
+      loadJobs = dir:
+        lib.mapAttrs'
+          (file: _: lib.nameValuePair (lib.removeSuffix ".toml" file) (loadJob (dir + "/${file}")))
+          (lib.filterAttrs (file: type: type == "regular" && lib.hasSuffix ".toml" file) (builtins.readDir dir));
     in
     {
-      lib = { inherit loadJob; };
+      lib = { inherit loadJob loadJobs; };
       checks.${system} = import ./checks.nix { inherit pkgs lib loadJob; };
     };
 }
