@@ -1,5 +1,5 @@
 # Tests for loadJob. Run with: nix flake check
-{ pkgs, lib, loadJob }:
+{ pkgs, lib, loadJob, mkRunner }:
 let
   validTOML = ''
     name = "hello"
@@ -54,4 +54,6 @@ in
   valid-job =
     let job = loadJob (toFile "valid" validTOML);
     in pkgs.writeText "valid-job.json" (builtins.toJSON job);
+  # The runner script builds and passes shellcheck.
+  runner = mkRunner (loadJob (toFile "valid" validTOML));
 } // lib.mapAttrs invalidCheck invalid

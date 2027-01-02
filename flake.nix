@@ -27,9 +27,11 @@
         lib.mapAttrs'
           (file: _: lib.nameValuePair (lib.removeSuffix ".toml" file) (loadJob (dir + "/${file}")))
           (lib.filterAttrs (file: type: type == "regular" && lib.hasSuffix ".toml" file) (builtins.readDir dir));
+
+      mkRunner = import ./runner.nix { inherit pkgs lib; };
     in
     {
-      lib = { inherit loadJob loadJobs; };
-      checks.${system} = import ./checks.nix { inherit pkgs lib loadJob; };
+      lib = { inherit loadJob loadJobs mkRunner; };
+      checks.${system} = import ./checks.nix { inherit pkgs lib loadJob mkRunner; };
     };
 }
