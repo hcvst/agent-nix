@@ -21,43 +21,9 @@
         in
         # Force every value so that any invalid field fails now.
         builtins.seq (builtins.toJSON config) config;
-
-      invalid = [
-        "invalid-name"
-        "invalid-max-attempts"
-        "invalid-unknown-field"
-        "invalid-tool"
-        "invalid-timeout"
-      ];
-
-      invalidCheck = name:
-        let
-          result = builtins.tryEval (
-            let job = loadJob (./examples + "/${name}.toml");
-            in builtins.deepSeq job true
-          );
-        in
-        pkgs.runCommand name { } (
-          if result.success then ''
-            echo "${name}.toml evaluated successfully, but it should have been rejected" >&2
-            exit 1
-          '' else ''
-            touch "$out"
-          ''
-        );
     in
     {
       lib = { inherit loadJob; };
-
-      checks.${system} = {
-        valid-job =
-          let job = loadJob ./examples/valid.toml;
-          in pkgs.runCommand "valid-job" {
-            jobJSON = builtins.toJSON job;
-            passAsFile = [ "jobJSON" ];
-          } ''
-            cp "$jobJSONPath" "$out"
-          '';
-      } // lib.listToAttrs (map (name: lib.nameValuePair name (invalidCheck name)) invalid);
+      checks.${system} = import ./checks.nix { inherit pkgs lib loadJob; };
     };
 }
