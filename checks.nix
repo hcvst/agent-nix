@@ -53,10 +53,5 @@ in
 {
   valid-job =
     let job = loadJob (toFile "valid" validTOML);
-    in pkgs.runCommand "valid-job" {
-      jobJSON = builtins.toJSON job;
-      passAsFile = [ "jobJSON" ];
-    } ''
-      cp "$jobJSONPath" "$out"
-    '';
+    in pkgs.writeText "valid-job.json" (builtins.toJSON job);
 } // lib.mapAttrs invalidCheck invalid
