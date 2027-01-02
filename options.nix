@@ -12,6 +12,11 @@ in
     harness.max_turns = mkOption { type = types.ints.between 1 200; };
     harness.timeout = mkOption { type = duration; };
     tools = mkOption { type = types.listOf (types.enum [ "bash" "coreutils" "go" "git" "jq" ]); };
+    skills = mkOption {
+      type = types.listOf (types.strMatching "^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$");
+      default = [ ];
+      description = "Skills as <flake input>/<skill folder>.";
+    };
     gates = mkOption {
       type = types.attrsOf (types.submodule {
         options = {
